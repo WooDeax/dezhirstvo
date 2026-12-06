@@ -128,3 +128,83 @@
     </Border>
   </Grid>
 </UserControl>
+      <ScrollViewer Padding="20,24">
+        <StackPanel Spacing="18">
+          <StackPanel Spacing="4"><TextBlock Text="Расписание" FontSize="26" FontWeight="Bold" Foreground="White"/><TextBlock Text="{Binding WeekRangeLabel}" FontSize="14" Foreground="#8A8A8A"/></StackPanel>
+          <ItemsControl ItemsSource="{Binding WeekDayTabs}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="6"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Button Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).SelectScheduleDayCommand}" CommandParameter="{Binding DowIndex}" Margin="2" Padding="4,8" CornerRadius="8" Background="#141414" BorderBrush="#262626" BorderThickness="1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+                  <StackPanel HorizontalAlignment="Center" Spacing="2"><TextBlock Text="{Binding ShortLabel}" FontSize="13" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center"/><TextBlock Text="{Binding ShortDateLabel}" FontSize="10" Foreground="#8A8A8A" HorizontalAlignment="Center"/></StackPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel Spacing="8">
+            <TextBlock Text="{Binding SelectedScheduleDayTitle}" FontSize="18" FontWeight="Bold" Foreground="White"/>
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding SelectedScheduleAssignment, Converter={x:Static ObjectConverters.IsNotNull}}"><TextBlock Text="{Binding SelectedScheduleAssignment.FirstDuty.FormattedNumber}" FontSize="13" Foreground="#8A8A8A"/><TextBlock FontSize="14" Foreground="White"><Run Text="{Binding SelectedScheduleAssignment.FirstDuty.SurnameAndName}"/><Run Text=" "/><Run Text="{Binding SelectedScheduleAssignment.FirstDuty.Patronymic}" FontSize="12" Foreground="#737373"/></TextBlock></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding SelectedScheduleAssignment.SecondDuty, Converter={x:Static ObjectConverters.IsNotNull}}"><TextBlock Text="{Binding SelectedScheduleAssignment.SecondDuty.FormattedNumber}" FontSize="13" Foreground="#8A8A8A"/><TextBlock FontSize="14" Foreground="White"><Run Text="{Binding SelectedScheduleAssignment.SecondDuty.SurnameAndName}"/><Run Text=" "/><Run Text="{Binding SelectedScheduleAssignment.SecondDuty.Patronymic}" FontSize="12" Foreground="#737373"/></TextBlock></StackPanel>
+          </StackPanel>
+          <Border CornerRadius="10" BorderThickness="1" BorderBrush="#262626" Background="#0A0A0A">
+            <ItemsControl ItemsSource="{Binding WeekAssignments}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Padding="14" BorderThickness="0,0,0,1" BorderBrush="#262626">
+                    <StackPanel Spacing="6">
+                      <Grid ColumnDefinitions="*,Auto"><TextBlock Text="{Binding DayOfWeekFull}" FontSize="14" FontWeight="SemiBold" Foreground="White"/><TextBlock Grid.Column="1" Text="{Binding FormattedShortDate}" FontSize="12" Foreground="#8A8A8A"/></Grid>
+                      <TextBlock FontSize="14" Foreground="White"><Run Text="{Binding FirstDuty.FormattedNumber}" FontSize="12" Foreground="#8A8A8A"/><Run Text="  "/><Run Text="{Binding FirstDuty.SurnameAndName}"/><Run Text=" "/><Run Text="{Binding FirstDuty.Patronymic}" FontSize="12" Foreground="#737373"/></TextBlock>
+                      <TextBlock FontSize="14" Foreground="White" IsVisible="{Binding SecondDuty, Converter={x:Static ObjectConverters.IsNotNull}}"><Run Text="{Binding SecondDuty.FormattedNumber}" FontSize="12" Foreground="#8A8A8A"/><Run Text="  "/><Run Text="{Binding SecondDuty.SurnameAndName}"/><Run Text=" "/><Run Text="{Binding SecondDuty.Patronymic}" FontSize="12" Foreground="#737373"/></TextBlock>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+      <ScrollViewer Padding="20,24">
+        <StackPanel Spacing="14">
+          <TextBlock Text="Участники" FontSize="26" FontWeight="Bold" Foreground="White"/>
+          <Grid ColumnDefinitions="*,Auto"><TextBox Text="{Binding SearchQuery}" Watermark="Поиск по фамилии, имени или номеру"/><Button Grid.Column="1" Content="✕" Command="{Binding ClearSearchCommand}" IsVisible="{Binding SearchQuery, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Margin="6,0,0,0"/></Grid>
+          <Border CornerRadius="10" BorderThickness="1" BorderBrush="#262626" Background="#0A0A0A">
+            <ItemsControl ItemsSource="{Binding FilteredParticipants}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Padding="14" BorderThickness="0,0,0,1" BorderBrush="#262626">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel Spacing="2">
+                        <TextBlock FontSize="14" FontWeight="SemiBold" Foreground="White" TextWrapping="Wrap"><Run Text="{Binding Person.FormattedNumber}" FontSize="12" Foreground="#8A8A8A" FontWeight="Normal"/><Run Text="  "/><Run Text="{Binding Person.SurnameAndName}"/><Run Text=" "/><Run Text="{Binding Person.Patronymic}" FontSize="12" FontWeight="Normal" Foreground="#737373"/></TextBlock>
+                        <TextBlock Text="{Binding ActiveBadge}" FontSize="12" FontWeight="SemiBold" Foreground="#D4D4D4" IsVisible="{Binding ActiveBadge, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                      </StackPanel>
+                      <TextBlock Grid.Column="1" Text="{Binding DutyDateLabel}" FontSize="12" Foreground="#8A8A8A" VerticalAlignment="Center"/>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </Carousel>
+    <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="#262626" Background="#000000">
+      <UniformGrid Columns="3">
+        <Button Classes="navBtn" Command="{Binding SelectTabCommand}" CommandParameter="0"><StackPanel Spacing="4" HorizontalAlignment="Center"><PathIcon Width="20" Height="20" Foreground="White" Data="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm-2.3-7.7l-1.4-1.4-4.24 4.24-2.12-2.12-1.41 1.41L11.06 18l5.64-5.7z"/><TextBlock Text="Дежурство" FontSize="11" Foreground="White" HorizontalAlignment="Center"/></StackPanel></Button>
+        <Button Classes="navBtn" Command="{Binding SelectTabCommand}" CommandParameter="1"><StackPanel Spacing="4" HorizontalAlignment="Center"><PathIcon Width="20" Height="20" Foreground="#8A8A8A" Data="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zM7 12h5v5H7v-5z"/><TextBlock Text="Расписание" FontSize="11" Foreground="#8A8A8A" HorizontalAlignment="Center"/></StackPanel></Button>
+        <Button Classes="navBtn" Command="{Binding SelectTabCommand}" CommandParameter="2"><StackPanel Spacing="4" HorizontalAlignment="Center"><PathIcon Width="20" Height="20" Foreground="#8A8A8A" Data="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/><TextBlock Text="Участники" FontSize="11" Foreground="#8A8A8A" HorizontalAlignment="Center"/></StackPanel></Button>
+      </UniformGrid>
+    </Border>
+    <Border Grid.RowSpan="3" Background="#99000000" IsVisible="{Binding IsSettingsOpen}">
+      <Border VerticalAlignment="Center" HorizontalAlignment="Center" Width="280" Padding="18" CornerRadius="12" Background="#141414" BorderThickness="1" BorderBrush="#262626">
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Настройки" FontSize="18" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/><Button Grid.Column="1" Classes="linkBtn" Content="✕" Command="{Binding CloseSettingsCommand}" Foreground="#8A8A8A"/></Grid>
+          <TextBlock Text="Тема оформления" FontSize="13" Foreground="#8A8A8A"/>
+          <Button Content="Светлая" Command="{Binding SetThemeCommand}" CommandParameter="Light" HorizontalAlignment="Stretch"/>
+          <Button Content="Тёмная" Command="{Binding SetThemeCommand}" CommandParameter="Dark" HorizontalAlignment="Stretch"/>
+          <Button Content="Системная" Command="{Binding SetThemeCommand}" CommandParameter="System" HorizontalAlignment="Stretch"/>
+          <Button Content="Готово" Command="{Binding CloseSettingsCommand}" HorizontalAlignment="Right" Margin="0,6,0,0"/>
+        </StackPanel>
+      </Border>
+    </Border>
+  </Grid>
+</UserControl>
