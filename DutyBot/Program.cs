@@ -3,7 +3,7 @@ using System.Text.Json;
 using DutyTracker.Models;
 using DutyTracker.Services;
 
-var token = Environment.GetEnvironmentVariable("TG_BOT_TOKEN") ?? "";
+var token = (Environment.GetEnvironmentVariable("TG_BOT_TOKEN") ?? "").Trim();
 if (string.IsNullOrWhiteSpace(token)) { Console.WriteLine("Укажите TG_BOT_TOKEN"); return; }
 
 var mskZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Moscow");
@@ -113,7 +113,9 @@ async Task SendMsg(long chatId, string text, object? markup = null)
 
 async Task ProcessUpdatesOnce(HashSet<long> chats)
 {
-    var res = await http.GetFromJsonAsync<JsonElement>($"{apiBase}getUpdates?timeout=5");
+    var rawResp = await http.GetAsync($"{apiBase}getUpdates?timeout=5");
+    if (!rawResp.IsSuccessStatusCode) { Console.WriteLine($"TG Error {(int)rawResp.StatusCode}: {await rawResp.Content.ReadAsStringAsync()}"); return; }
+    var res = await rawResp.Content.ReadFromJsonAsync<JsonElement>();
     if (!res.TryGetProperty("result", out var updates)) return;
     long maxId = 0;
 
