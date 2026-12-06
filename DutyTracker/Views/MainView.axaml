@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/WooDeax/dezhirstvo.git"
+<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://microsoft.com"
              xmlns:vm="using:DutyTracker.ViewModels"
              x:Class="DutyTracker.Views.MainView"

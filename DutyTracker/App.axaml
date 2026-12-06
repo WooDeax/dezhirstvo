@@ -1,3 +1,3 @@
-<Application xmlns="https://github.com/WooDeax/dezhirstvo.git" xmlns:x="http://microsoft.com" x:Class="DutyTracker.App" RequestedThemeVariant="Default">
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://microsoft.com" x:Class="DutyTracker.App" RequestedThemeVariant="Default">
   <Application.Styles><FluentTheme /></Application.Styles>
 </Application>
