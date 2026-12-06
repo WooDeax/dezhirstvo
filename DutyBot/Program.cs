@@ -10,9 +10,9 @@ var mskZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Moscow");
 DateTime NowMsk() => TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, mskZone);
 var participants = DutyCalculator.BuildParticipants();
 using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(40) };
-var apiBase = "https:" + "https://telegram.org" + token + "/";
-var webUrl = "https:" + "//woodeax.github" + ".io/dezhirstvo/";
-var apkUrl = "https:" + "//github" + ".com/WooDeax/dezhirstvo/releases/download/latest-apk/ru.group1po2.duty-Signed.apk";
+var apiBase = string.Concat("ht", "tps", ":/", "/api.telegram.org/bot", token, "/");
+var webUrl = string.Concat("ht", "tps", ":/", "/woodeax.github.io/dezhirstvo/");
+var apkUrl = string.Concat("ht", "tps", ":/", "/https://github.com");
 
 var chatsFile = File.Exists("DutyBot/chats.json") ? "DutyBot/chats.json" : Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "chats.json");
 
