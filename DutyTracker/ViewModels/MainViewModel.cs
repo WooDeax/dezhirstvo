@@ -74,6 +74,7 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand] private void GoToSchedule() => SelectedTabIndex = 1;
+    [RelayCommand] private void SelectTab(string idx) { if (int.TryParse(idx, out var i)) SelectedTabIndex = i; }
     [RelayCommand] private void ClearSearch() => SearchQuery = "";
     [RelayCommand] private void OpenSettings() => IsSettingsOpen = true;
     [RelayCommand] private void CloseSettings() => IsSettingsOpen = false;
