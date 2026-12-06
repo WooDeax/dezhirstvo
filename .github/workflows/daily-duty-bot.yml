@@ -1,0 +1,26 @@
+name: Daily Duty Telegram Bot
+on:
+  schedule:
+    - cron: '0 11 * * 0-5'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Run Bot Sync & Notify
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          FORCE_SEND: ${{ github.event_name == 'workflow_dispatch' && 'true' || 'false' }}
+        run: dotnet run --project DutyBot/DutyBot.csproj -c Release
+      - name: Save discovered chats
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add DutyBot/chats.json
+          git diff --staged --quiet || (git commit -m "Update tracked chats" && git push)
