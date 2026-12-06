@@ -15,7 +15,7 @@
         </Button>
       </Grid>
     </Border>
-    <Border Grid.Row="1" IsVisible="{Binding IsOffline}" Background="{Binding PrimaryBtnBg}" Padding="12,6"><TextBlock Text="Нет подключения к интернету" FontSize="12" Foreground="{Binding PrimaryBtnFg}" HorizontalAlignment="Center"/></Border>
+    <Border Grid.Row="1" IsVisible="False" Background="{Binding PrimaryBtnBg}" Padding="12,6"><TextBlock Text="Нет подключения к интернету" FontSize="12" Foreground="{Binding PrimaryBtnFg}" HorizontalAlignment="Center"/></Border>
     <Carousel Grid.Row="2" SelectedIndex="{Binding SelectedTabIndex}">
       <ScrollViewer Padding="20,22">
         <StackPanel Spacing="18">
