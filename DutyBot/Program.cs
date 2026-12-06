@@ -129,7 +129,7 @@ async Task ProcessUpdatesOnce(HashSet<long> chats)
         }
         else if (u.TryGetProperty("message", out var msg))
         {
-            var chatId = cbMsg.GetProperty("chat").GetProperty("id").GetInt64();
+            var chatId = msg.GetProperty("chat").GetProperty("id").GetInt64();
             chats.Add(chatId);
             if (msg.TryGetProperty("text", out var txtEl))
             {
