@@ -14,13 +14,13 @@ public partial class MainView : UserControl
             var top = TopLevel.GetTopLevel(this);
             if (top?.InsetsManager != null)
             {
-                top.InsetsManager.DisplayEdgeToEdgePreference = true;
+                top.InsetsManager.DisplayEdgeToEdge = true;
                 var p = top.InsetsManager.SafeAreaPadding;
-                Padding = new Thickness(0, p.Top > 0 ? p.Top : 32, 0, p.Bottom);
+                Padding = new Thickness(0, p.Top > 0 ? p.Top : 36, 0, p.Bottom);
                 top.InsetsManager.SafeAreaChanged += (_, e) =>
-                    Padding = new Thickness(0, e.SafeAreaPadding.Top > 0 ? e.SafeAreaPadding.Top : 32, 0, e.SafeAreaPadding.Bottom);
+                    Padding = new Thickness(0, e.SafeAreaPadding.Top > 0 ? e.SafeAreaPadding.Top : 36, 0, e.SafeAreaPadding.Bottom);
             }
-            else Padding = new Thickness(0, 32, 0, 0);
+            else Padding = new Thickness(0, 36, 0, 0);
         };
     }
 }
