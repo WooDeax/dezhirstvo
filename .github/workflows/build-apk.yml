@@ -3,6 +3,8 @@ on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,3 +19,8 @@ jobs:
         with:
           name: dezhurstva-1-po-2-avalonia-apk
           path: DutyTracker.Android/bin/Release/net10.0-android/publish/*-Signed.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-apk
+          name: Дежурства 1-ПО-2 (Avalonia APK)
+          files: DutyTracker.Android/bin/Release/net10.0-android/publish/*-Signed.apk
