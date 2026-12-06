@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com"
+<UserControl xmlns="https://github.com/WooDeax/dezhirstvo.git"
              xmlns:x="http://microsoft.com"
              xmlns:vm="using:DutyTracker.ViewModels"
              x:Class="DutyTracker.Views.MainView"
