@@ -129,7 +129,7 @@ async Task ProcessUpdatesOnce(HashSet<long> chats)
         }
         else if (u.TryGetProperty("message", out var msg))
         {
-            var chatId = msg.GetProperty("chat").GetProperty("id").GetInt64();
+            var chatId = cbMsg.GetProperty("chat").GetProperty("id").GetInt64();
             chats.Add(chatId);
             if (msg.TryGetProperty("text", out var txtEl))
             {
@@ -150,9 +150,9 @@ async Task ProcessUpdatesOnce(HashSet<long> chats)
         {
             var cbId = cb.GetProperty("id").GetString();
             var data = cb.GetProperty("data").GetString() ?? "";
-            var msg = cb.GetProperty("message");
-            var chatId = msg.GetProperty("chat").GetProperty("id").GetInt64();
-            var msgId = msg.GetProperty("message_id").GetInt64();
+            var cbMsg = cb.GetProperty("message");
+            var chatId = cbMsg.GetProperty("chat").GetProperty("id").GetInt64();
+            var msgId = cbMsg.GetProperty("message_id").GetInt64();
             if (data.StartsWith("day_") && int.TryParse(data[4..], out var dow))
                 await http.PostAsJsonAsync(apiBase + "editMessageText", new { chat_id = chatId, message_id = msgId, text = FormatWeek(NowMsk(), dow), parse_mode = "HTML", reply_markup = BuildKeyboard(NowMsk()) });
             await http.PostAsJsonAsync(apiBase + "answerCallbackQuery", new { callback_query_id = cbId });
