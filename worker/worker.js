@@ -77,11 +77,17 @@ const APK_URL = ["https", "://", "github", ".com/WooDeax/dezhirstvo/releases/dow
 
 function buildKeyboard(eff) {
   const mon = mondayOf(eff);
-  const row = [0,1,2,3,4,5].map(i => {
+  const btns = [0, 1, 2, 3, 4, 5].map(i => {
     const d = addDays(mon, i);
-    return { text: `${DAYS_S[i+1]} ${d.slice(8,10)}.${d.slice(5,7)}`, callback_data: `day_${i+1}` };
+    return { text: `${DAYS_S[i + 1]} ${d.slice(8, 10)}.${d.slice(5, 7)}`, callback_data: `day_${i + 1}` };
   });
-  return { inline_keyboard: [row, [{ text: "📱 Открыть приложение", url: WEB_URL }]] };
+  return {
+    inline_keyboard: [
+      btns.slice(0, 3),
+      btns.slice(3, 6),
+      [{ text: "📱 Открыть приложение", url: WEB_URL }]
+    ]
+  };
 }
 
 function renderToday() {
@@ -98,14 +104,16 @@ function renderToday() {
 function renderWeek(selDow = null) {
   const { now, eff, tomorrow } = getEffective();
   const mon = mondayOf(eff);
-  const lines = [`🗓 <b>Расписание (${GROUP})</b>`, `<i>${fmtLong(mon)} - ${fmtLong(addDays(mon, 5))}</i>\n`];
+  const blocks = [`🗓 <b>Расписание (${GROUP})</b>\n<i>${fmtLong(mon)} - ${fmtLong(addDays(mon, 5))}</i>`];
   for (let i = 0; i < 6; i++) {
     const d = getDuty(addDays(mon, i));
-    const tag = d.iso === eff ? (d.iso === now.iso ? " — <b>дежурят сегодня</b>" : d.iso === tomorrow ? " — <b>дежурят завтра</b>" : ` — <b>дежурят в ${d.dayF.toLowerCase()}</b>`) : "";
+    const tag = d.iso === eff
+      ? (d.iso === now.iso ? " — <b>дежурят сегодня</b>" : d.iso === tomorrow ? " — <b>дежурят завтра</b>" : ` — <b>дежурят в ${d.dayF.toLowerCase()}</b>`)
+      : "";
     const mark = selDow === d.dow ? "👉 " : "";
-    lines.push(`${mark}<b>${d.dayF}</b> (${d.shortD})${tag}\n    ${d.p1.num} ${d.p1.short} | ${d.p2.num} ${d.p2.short}`);
+    blocks.push(`${mark}<b>${d.dayF}</b> (${d.shortD})${tag}\n• ${d.p1.num} ${d.p1.full}\n• ${d.p2.num} ${d.p2.full}`);
   }
-  return lines.join("\n");
+  return blocks.join("\n\n");
 }
 
 function renderList(query = "") {
