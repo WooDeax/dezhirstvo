@@ -40,12 +40,30 @@ function studyIndex(target, start) {
   return Math.round((tm - sm) / 604800000) * 6 + ((td === 0 ? 0 : td - 1) - (sd === 0 ? 0 : sd - 1));
 }
 
+function shuffledCycle(cycle) {
+  const arr = [...PEOPLE];
+  let seed = ((cycle + 1) * 2654435761) >>> 0;
+  for (let i = arr.length - 1; i > 0; i--) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const j = seed % (i + 1);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  if (cycle > 0) {
+    const prev = shuffledCycle(cycle - 1);
+    if (arr[0].id === prev[prev.length - 1].id) [arr[0], arr[1]] = [arr[1], arr[0]];
+  }
+  return arr;
+}
+
 function getDuty(iso) {
   if (!isStudy(iso)) return null;
   const n = PEOPLE.length, idx = studyIndex(iso, START);
-  const i1 = ((idx * 2) % n + n) % n, i2 = (((idx * 2 + 1) % n) + n) % n;
+  const pos1 = idx * 2, pos2 = idx * 2 + 1;
+  const c1 = Math.floor(pos1 / n), i1 = ((pos1 % n) + n) % n;
+  const c2 = Math.floor(pos2 / n), i2 = ((pos2 % n) + n) % n;
+  const p1 = shuffledCycle(c1)[i1], p2 = shuffledCycle(c2)[i2];
   const dow = parseIso(iso).getUTCDay();
-  return { iso, dow, dayF: DAYS_F[dow], dayS: DAYS_S[dow], longD: fmtLong(iso), shortD: fmtShort(iso), p1: PEOPLE[i1], p2: PEOPLE[i2] };
+  return { iso, dow, dayF: DAYS_F[dow], dayS: DAYS_S[dow], longD: fmtLong(iso), shortD: fmtShort(iso), p1, p2 };
 }
 
 function getEffective() {
@@ -63,7 +81,7 @@ function buildKeyboard(eff) {
     const d = addDays(mon, i);
     return { text: `${DAYS_S[i+1]} ${d.slice(8,10)}.${d.slice(5,7)}`, callback_data: `day_${i+1}` };
   });
-  return { inline_keyboard: [row, [{ text: "📱 Открыть в Telegram", web_app: { url: WEB_URL } }, { text: "📥 Скачать APK", url: APK_URL }]] };
+  return { inline_keyboard: [row, [{ text: "📱 Открыть в Telegram", url: WEB_URL }, { text: "📥 Скачать APK", url: APK_URL }]] };
 }
 
 function renderToday() {
@@ -135,7 +153,7 @@ export default {
       else if (cmd === "/list") { text = renderList(arg); }
       else if (cmd === "/app") {
         text = "📲 <b>Приложение «Дежурства 1-ПО-2»</b>\n\n• <b>Открыть в Telegram</b> — работает сразу на Android и iPhone.\n• <b>Скачать Android APK</b> — нативное приложение (Avalonia C#).";
-        markup = { inline_keyboard: [[{ text: "📱 Открыть приложение", web_app: { url: WEB_URL } }], [{ text: "📥 Скачать Android APK", url: APK_URL }]] };
+        markup = { inline_keyboard: [[{ text: "📱 Открыть приложение", url: WEB_URL }], [{ text: "📥 Скачать Android APK", url: APK_URL }]] };
       }
       if (text) {
         await fetch(api + "sendMessage", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML", reply_markup: markup }) });
