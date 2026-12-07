@@ -55,6 +55,21 @@ function shuffledCycle(cycle) {
   return arr;
 }
 
+function shuffledCycle(cycle) {
+  const arr = [...PEOPLE];
+  let seed = ((cycle + 1) * 2654435761) >>> 0;
+  for (let i = arr.length - 1; i > 0; i--) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const j = seed % (i + 1);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  if (cycle > 0) {
+    const prev = shuffledCycle(cycle - 1);
+    if (arr[0].id === prev[prev.length - 1].id) [arr[0], arr[1]] = [arr[1], arr[0]];
+  }
+  return arr;
+}
+
 function getDuty(iso) {
   if (!isStudy(iso)) return null;
   const n = PEOPLE.length, idx = studyIndex(iso, START);
