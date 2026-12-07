@@ -162,8 +162,8 @@ export default {
       else if (cmd === "/schedule") { text = renderWeek(); markup = buildKeyboard(eff); }
       else if (cmd === "/list") { text = renderList(arg); }
       else if (cmd === "/app") {
-        text = "📲 <b>Приложение «Дежурства 1-ПО-2»</b>\n\n• <b>Открыть в Telegram</b> — работает сразу на Android и iPhone.\n• <b>Скачать Android APK</b> — нативное приложение (Avalonia C#).";
-        markup = { inline_keyboard: [[{ text: "📱 Открыть приложение", url: WEB_URL }], [{ text: "📥 Скачать Android APK", url: APK_URL }]] };
+        text = "📲 <b>Приложение «Дежурства 1-ПО-2»</b>\n\n• <b>Открыть в Telegram</b> — работает сразу на Android и iPhone.\n";
+        markup = { inline_keyboard: [[{ text: "📱 Открыть приложение", url: WEB_URL }]] };
       }
       if (text) {
         await fetch(api + "sendMessage", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML", reply_markup: markup }) });
