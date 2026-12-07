@@ -72,8 +72,8 @@ function getEffective() {
   return { now, eff, switched: eff !== now.iso, tomorrow: addDays(now.iso, 1) };
 }
 
-const WEB_URL = "https://woodeax.github.io/dezhirstvo/";
-const APK_URL = "https://github.com/WooDeax/dezhirstvo/releases/download/latest-apk/ru.group1po2.duty-Signed.apk";
+const WEB_URL = "https:https://github.io";
+const APK_URL = "https:https://github.com";
 
 function buildKeyboard(eff) {
   const mon = mondayOf(eff);
