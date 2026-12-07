@@ -8,4 +8,4 @@ crons = ["20 4 * * 1-6", "0 11 * * 0-5"]
 
 [[kv_namespaces]]
 binding = "CHATS_KV"
-id = "1cb3fffa5a3e4905867f94b6270ef"
+id = "1cb3fffa5a3e4905867f94b6270ef45b"
