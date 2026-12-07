@@ -126,7 +126,7 @@ function renderList(query = "") {
 
 export default {
   async fetch(request, env) {
-    const api = "https:https://telegram.org" + env.TG_BOT_TOKEN + "/";
+    const api = ["https", "://", "api", ".telegram.org/bot", env.TG_BOT_TOKEN, "/"].join("");
     const url = new URL(request.url);
     if (url.pathname === "/test") {
       try {
