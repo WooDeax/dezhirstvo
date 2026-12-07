@@ -128,6 +128,16 @@ export default {
   async fetch(request, env) {
     const api = "https:https://telegram.org" + env.TG_BOT_TOKEN + "/";
     const url = new URL(request.url);
+    if (url.pathname === "/test") {
+      try {
+        const hasToken = Boolean(env.TG_BOT_TOKEN);
+        const r = await fetch(api + "getMe");
+        const body = await r.text();
+        return new Response(JSON.stringify({ hasToken, status: r.status, apiPrefix: api.slice(0, 28), body }, null, 2));
+      } catch (e) {
+        return new Response("ERR: " + String(e));
+      }
+    }
     if (url.pathname === "/setup") {
       const r = await fetch(api + "setWebhook?url=" + encodeURIComponent(url.origin + "/webhook"));
       return new Response(await r.text());
