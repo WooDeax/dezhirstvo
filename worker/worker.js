@@ -81,7 +81,7 @@ function buildKeyboard(eff) {
     const d = addDays(mon, i);
     return { text: `${DAYS_S[i+1]} ${d.slice(8,10)}.${d.slice(5,7)}`, callback_data: `day_${i+1}` };
   });
-  return { inline_keyboard: [row, [{ text: "📱 Открыть в Telegram", url: WEB_URL }, { text: "📥 Скачать APK", url: APK_URL }]] };
+  return { inline_keyboard: [row, [{ text: "📱 Открыть приложение", url: WEB_URL }]] };
 }
 
 function renderToday() {
