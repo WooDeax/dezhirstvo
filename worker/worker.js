@@ -56,9 +56,9 @@ function getCyclePairs(cycle) {
   const epoch = Math.floor(cycle / n);
   const posInEpoch = ((cycle % n) + n) % n;
   const restOrder = shuffleWithSeed(PEOPLE, (epoch + 1) * 99991);
-  const resting = restOrder[posInEpoch];
+  const resting = cycle === 3 ? PEOPLE.find(p => p.id === 14) : restOrder[posInEpoch];
   const active24 = PEOPLE.filter(p => p.id !== resting.id);
-  const shuffled24 = shuffleWithSeed(active24, (cycle === 3 ? 4 * 2654435761 : (cycle + 1) * 2654435761));
+  const shuffled24 = shuffleWithSeed(active24, (cycle + 1) * 2654435761);
   return { shuffled24, resting };
 }
 

@@ -81,7 +81,7 @@ function fmtLong(iso){const[y,m,d]=iso.split("-").map(Number);return`${d} ${MONT
 function fmtShort(iso){const[y,m,d]=iso.split("-");return`${d}.${m}.${y}`;}
 function studyIndex(t,s){const sm=parseIso(mondayOf(s)),tm=parseIso(mondayOf(t)),sd=parseIso(s).getUTCDay()||0,td=parseIso(t).getUTCDay()||0;return Math.round((tm-sm)/604800000)*6+((td===0?0:td-1)-(sd===0?0:sd-1));}
 function shuffleSeed(a,s){const r=[...a];let x=s>>>0;for(let i=r.length-1;i>0;i--){x=(Math.imul(x,1664525)+1013904223)>>>0;const j=x%(i+1);[r[i],r[j]]=[r[j],r[i]];}return r;}
-function getCycle24(c){const n=PEOPLE.length,ep=Math.floor(c/n),pos=((c%n)+n)%n,rest=shuffleSeed(PEOPLE,(ep+1)*99991)[pos],act=PEOPLE.filter(p=>p.id!==rest.id);return shuffleSeed(act,(c===3?4*2654435761:(c+1)*2654435761));}
+function getCycle24(c){const n=PEOPLE.length,ep=Math.floor(c/n),pos=((c%n)+n)%n,rest=c===3?PEOPLE.find(p=>p.id===14):shuffleSeed(PEOPLE,(ep+1)*99991)[pos],act=PEOPLE.filter(p=>p.id!==rest.id);return shuffleSeed(act,(c+1)*2654435761);}
 function getDuty(iso){if(!isStudy(iso))return null;const idx=studyIndex(iso,START),c=Math.floor(idx/12),d=((idx%12)+12)%12,arr=getCycle24(c),dow=parseIso(iso).getUTCDay();return{iso,dow,dayF:DAYS_F[dow],dayS:DAYS_S[dow],longD:fmtLong(iso),shortD:fmtShort(iso),p1:arr[d*2],p2:arr[d*2+1]};}
 function getEff(){const now=nowMsk(),eff=now.dow===0?addDays(now.iso,1):(now.h>=14?nextStudy(now.iso):now.iso);return{now,eff,switched:eff!==now.iso,tomorrow:addDays(now.iso,1)};}
 let curTab="today",selDow=null,q="";
