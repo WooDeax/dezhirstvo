@@ -8,7 +8,7 @@ const RAW = [
   "Верещагина Кристина Дмитриевна","Гаврюшенко Иван Александрович","Гиевская Вера Сергеевна",
   "Горяев Михаил Андреевич","Григориади Полина Алексеевна","Евсеев Дмитрий Валентинович",
   "Каликаки Илья Александрович","Коцюруба Ярослав Русланович","Мавропуло Мария Михайловна",
-  "Мартиросян Артур Русланович","Мещерякова Екатерина Андреевна",
+  "Мартиросян Артур Русланович","Медведев Денис Сергеевич","Мещерякова Екатерина Андреевна",
   "Панкратов Кирилл Алексеевич","Павлов Михаил Иванович","Пичугин Артём Сергеевич",
   "Прудник Яков Евгеньевич","Романова Юлия Артёмовна","Рыжак Артём Русланович",
   "Славенская Софья Сергеевна","Сотников Матвей Денисович","Шапкова Дарья Витальевна",
@@ -40,30 +40,38 @@ function studyIndex(target, start) {
   return Math.round((tm - sm) / 604800000) * 6 + ((td === 0 ? 0 : td - 1) - (sd === 0 ? 0 : sd - 1));
 }
 
-function shuffledCycle(cycle) {
-  const arr = [...PEOPLE];
-  let seed = ((cycle + 1) * 2654435761) >>> 0;
-  for (let i = arr.length - 1; i > 0; i--) {
+function shuffleWithSeed(arr, seedVal) {
+  const res = [...arr];
+  let seed = seedVal >>> 0;
+  for (let i = res.length - 1; i > 0; i--) {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     const j = seed % (i + 1);
-    [arr[i], arr[j]] = [arr[j], arr[i]];
+    [res[i], res[j]] = [res[j], res[i]];
   }
-  if (cycle > 0) {
-    const prev = shuffledCycle(cycle - 1);
-    if (arr[0].id === prev[prev.length - 1].id) [arr[0], arr[1]] = [arr[1], arr[0]];
-  }
-  return arr;
+  return res;
+}
+
+function getCyclePairs(cycle) {
+  const n = PEOPLE.length;
+  const epoch = Math.floor(cycle / n);
+  const posInEpoch = ((cycle % n) + n) % n;
+  const restOrder = shuffleWithSeed(PEOPLE, (epoch + 1) * 99991);
+  const resting = restOrder[posInEpoch];
+  const active24 = PEOPLE.filter(p => p.id !== resting.id);
+  const shuffled24 = shuffleWithSeed(active24, (cycle + 1) * 2654435761);
+  return { shuffled24, resting };
 }
 
 function getDuty(iso) {
   if (!isStudy(iso)) return null;
-  const n = PEOPLE.length, idx = studyIndex(iso, START);
-  const pos1 = idx * 2, pos2 = idx * 2 + 1;
-  const c1 = Math.floor(pos1 / n), i1 = ((pos1 % n) + n) % n;
-  const c2 = Math.floor(pos2 / n), i2 = ((pos2 % n) + n) % n;
-  const p1 = shuffledCycle(c1)[i1], p2 = shuffledCycle(c2)[i2];
+  const idx = studyIndex(iso, START);
+  const cycle = Math.floor(idx / 12);
+  const dayInCycle = ((idx % 12) + 12) % 12;
+  const { shuffled24, resting } = getCyclePairs(cycle);
+  const p1 = shuffled24[dayInCycle * 2];
+  const p2 = shuffled24[dayInCycle * 2 + 1];
   const dow = parseIso(iso).getUTCDay();
-  return { iso, dow, dayF: DAYS_F[dow], dayS: DAYS_S[dow], longD: fmtLong(iso), shortD: fmtShort(iso), p1, p2 };
+  return { iso, dow, dayF: DAYS_F[dow], dayS: DAYS_S[dow], longD: fmtLong(iso), shortD: fmtShort(iso), p1, p2, resting };
 }
 
 function getEffective() {
