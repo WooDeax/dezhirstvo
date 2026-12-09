@@ -14,33 +14,29 @@ const RAW = [
   "Славенская Софья Сергеевна","Сотников Матвей Денисович","Шапкова Дарья Витальевна",
   "Шарафутдинов Тимур"
 ];
-
 const PEOPLE = RAW.map((full, i) => {
   const p = full.split(" ");
-  const short = p.length <= 1 ? full : `${p[0]} ${p.slice(1,3).map(x => x[0].toUpperCase() + ".").join(" ")}`;
-  return { id: i + 1, num: `№${String(i + 1).padStart(2, "0")}`, full, short, main: p.slice(0, 2).join(" "), pat: p.slice(2).join(" ") };
+  return { id: i + 1, num: `№${String(i + 1).padStart(2, "0")}`, full, main: p.slice(0, 2).join(" "), pat: p.slice(2).join(" ") };
 });
+const WEB_URL = ["https", "://", "woodeax.github", ".io/dezhirstvo/"].join("");
 
 function nowMsk() {
   const d = new Date(Date.now() + 3 * 3600 * 1000);
-  return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, day: d.getUTCDate(), dow: d.getUTCDay(), h: d.getUTCHours(), iso: d.toISOString().slice(0, 10) };
+  return { dow: d.getUTCDay(), h: d.getUTCHours(), iso: d.toISOString().slice(0, 10) };
 }
 function parseIso(s) { const [y, m, d] = s.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)); }
-function toIso(d) { return d.toISOString().slice(0, 10); }
-function addDays(iso, n) { const d = parseIso(iso); d.setUTCDate(d.getUTCDate() + n); return toIso(d); }
+function addDays(iso, n) { const d = parseIso(iso); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 function isStudy(iso) { return parseIso(iso).getUTCDay() !== 0; }
 function nextStudy(iso) { let x = addDays(iso, 1); while (!isStudy(x)) x = addDays(x, 1); return x; }
-function mondayOf(iso) { const d = parseIso(iso); const w = d.getUTCDay(); return addDays(iso, w === 0 ? -6 : 1 - w); }
+function mondayOf(iso) { const w = parseIso(iso).getUTCDay(); return addDays(iso, w === 0 ? -6 : 1 - w); }
 function fmtLong(iso) { const [y, m, d] = iso.split("-").map(Number); return `${d} ${MONTHS[m - 1]} ${y}`; }
 function fmtShort(iso) { const [y, m, d] = iso.split("-"); return `${d}.${m}.${y}`; }
-
-function studyIndex(target, start) {
-  const sm = parseIso(mondayOf(start)), tm = parseIso(mondayOf(target));
-  const sd = parseIso(start).getUTCDay() || 0, td = parseIso(target).getUTCDay() || 0;
+function studyIndex(t, s) {
+  const sm = parseIso(mondayOf(s)), tm = parseIso(mondayOf(t));
+  const sd = parseIso(s).getUTCDay() || 0, td = parseIso(t).getUTCDay() || 0;
   return Math.round((tm - sm) / 604800000) * 6 + ((td === 0 ? 0 : td - 1) - (sd === 0 ? 0 : sd - 1));
 }
-
-function shuffleWithSeed(arr, seedVal) {
+function shuffleSeed(arr, seedVal) {
   const res = [...arr];
   let seed = seedVal >>> 0;
   for (let i = res.length - 1; i > 0; i--) {
@@ -50,38 +46,24 @@ function shuffleWithSeed(arr, seedVal) {
   }
   return res;
 }
-
 function getCyclePairs(cycle) {
-  const n = PEOPLE.length;
-  const epoch = Math.floor(cycle / n);
-  const posInEpoch = ((cycle % n) + n) % n;
-  const restOrder = shuffleWithSeed(PEOPLE, (epoch + 1) * 99991);
-  const resting = cycle === 3 ? PEOPLE.find(p => p.id === 14) : restOrder[posInEpoch];
+  const n = PEOPLE.length, epoch = Math.floor(cycle / n), pos = ((cycle % n) + n) % n;
+  const resting = cycle === 3 ? PEOPLE.find(p => p.id === 14) : shuffleSeed(PEOPLE, (epoch + 1) * 99991)[pos];
   const active24 = PEOPLE.filter(p => p.id !== resting.id);
-  const shuffled24 = shuffleWithSeed(active24, (cycle + 1) * 2654435761);
-  return { shuffled24, resting };
+  return { shuffled24: shuffleSeed(active24, (cycle + 1) * 2654435761), resting };
 }
-
 function getDuty(iso) {
   if (!isStudy(iso)) return null;
-  const idx = studyIndex(iso, START);
-  const cycle = Math.floor(idx / 12);
-  const dayInCycle = ((idx % 12) + 12) % 12;
+  const idx = studyIndex(iso, START), cycle = Math.floor(idx / 12), d = ((idx % 12) + 12) % 12;
   const { shuffled24, resting } = getCyclePairs(cycle);
-  const p1 = shuffled24[dayInCycle * 2];
-  const p2 = shuffled24[dayInCycle * 2 + 1];
   const dow = parseIso(iso).getUTCDay();
-  return { iso, dow, dayF: DAYS_F[dow], dayS: DAYS_S[dow], longD: fmtLong(iso), shortD: fmtShort(iso), p1, p2, resting };
+  return { iso, dow, dayF: DAYS_F[dow], dayS: DAYS_S[dow], longD: fmtLong(iso), shortD: fmtShort(iso), p1: shuffled24[d * 2], p2: shuffled24[d * 2 + 1], resting };
 }
-
 function getEffective() {
   const now = nowMsk();
   const eff = now.dow === 0 ? addDays(now.iso, 1) : (now.h >= 14 ? nextStudy(now.iso) : now.iso);
   return { now, eff, switched: eff !== now.iso, tomorrow: addDays(now.iso, 1) };
 }
-
-const WEB_URL = ["https", "://", "woodeax.github", ".io/dezhirstvo/"].join("");
-const APK_URL = ["https", "://", "github", ".com/WooDeax/dezhirstvo/releases/download/latest-apk/ru.group1po2.duty-Signed.apk"].join("");
 
 function buildKeyboard(eff) {
   const mon = mondayOf(eff);
@@ -89,13 +71,7 @@ function buildKeyboard(eff) {
     const d = addDays(mon, i);
     return { text: `${DAYS_S[i + 1]} ${d.slice(8, 10)}.${d.slice(5, 7)}`, callback_data: `day_${i + 1}` };
   });
-  return {
-    inline_keyboard: [
-      btns.slice(0, 3),
-      btns.slice(3, 6),
-      [{ text: "📱 Открыть приложение", url: WEB_URL }]
-    ]
-  };
+  return { inline_keyboard: [btns.slice(0, 3), btns.slice(3, 6), [{ text: "📱 Открыть приложение", url: WEB_URL }]] };
 }
 
 function renderToday() {
@@ -115,9 +91,7 @@ function renderWeek(selDow = null) {
   const blocks = [`🗓 <b>Расписание (${GROUP})</b>\n<i>${fmtLong(mon)} - ${fmtLong(addDays(mon, 5))}</i>`];
   for (let i = 0; i < 6; i++) {
     const d = getDuty(addDays(mon, i));
-    const tag = d.iso === eff
-      ? (d.iso === now.iso ? " — <b>дежурят сегодня</b>" : d.iso === tomorrow ? " — <b>дежурят завтра</b>" : ` — <b>дежурят в ${d.dayF.toLowerCase()}</b>`)
-      : "";
+    const tag = d.iso === eff ? (d.iso === now.iso ? " — <b>дежурят сегодня</b>" : d.iso === tomorrow ? " — <b>дежурят завтра</b>" : ` — <b>дежурят в ${d.dayF.toLowerCase()}</b>`) : "";
     const mark = selDow === d.dow ? "👉 " : "";
     blocks.push(`${mark}<b>${d.dayF}</b> (${d.shortD})${tag}\n• ${d.p1.num} ${d.p1.full}\n• ${d.p2.num} ${d.p2.full}`);
   }
@@ -140,51 +114,47 @@ function renderList(query = "") {
   })].join("\n");
 }
 
+async function rememberChat(env, chatId) {
+  if (!env.CHATS_KV) return;
+  const raw = await env.CHATS_KV.get("list");
+  const set = new Set(raw ? JSON.parse(raw) : []);
+  if (!set.has(chatId)) { set.add(chatId); await env.CHATS_KV.put("list", JSON.stringify([...set])); }
+}
+
+async function sendBroadcast(env) {
+  const api = ["https", "://", "api", ".telegram.org/bot", env.TG_BOT_TOKEN, "/"].join("");
+  if (!env.CHATS_KV) return { ok: false, err: "NO_CHATS_KV" };
+  const raw = await env.CHATS_KV.get("list");
+  const chats = raw ? JSON.parse(raw) : [];
+  if (!chats.length) return { ok: false, err: "EMPTY_CHATS_LIST" };
+  const { eff } = getEffective();
+  const text = renderToday(), markup = buildKeyboard(eff);
+  const res = [];
+  for (const chatId of chats) {
+    const r = await fetch(api + "sendMessage", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML", reply_markup: markup })
+    });
+    res.push({ chatId, status: r.status });
+  }
+  return { ok: true, chats, res };
+}
+
 export default {
   async fetch(request, env) {
     const api = ["https", "://", "api", ".telegram.org/bot", env.TG_BOT_TOKEN, "/"].join("");
     const url = new URL(request.url);
-    if (url.pathname === "/cron-test") {
-      try {
-        if (!env.CHATS_KV) return new Response("ERR: CHATS_KV не привязан в Settings -> Bindings!");
-        const raw = await env.CHATS_KV.get("list");
-        const chats = raw ? JSON.parse(raw) : [];
-        if (!chats.length) return new Response("ERR: Список чатов пуст! Напиши /duty в беседе группы и обнови эту страницу.");
-        const { eff } = getEffective();
-        const text = renderToday();
-        const markup = buildKeyboard(eff);
-        const results = [];
-        for (const chatId of chats) {
-          const r = await fetch(api + "sendMessage", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML", reply_markup: markup })
-          });
-          results.push({ chatId, status: r.status, resp: await r.text() });
-        }
-        return new Response(JSON.stringify({ ok: true, chats, results }, null, 2));
-      } catch (e) {
-        return new Response("ERR: " + String(e));
-      }
-    }
-    if (url.pathname === "/test") {
-      try {
-        const hasToken = Boolean(env.TG_BOT_TOKEN);
-        const r = await fetch(api + "getMe");
-        const body = await r.text();
-        return new Response(JSON.stringify({ hasToken, status: r.status, apiPrefix: api.slice(0, 28), body }, null, 2));
-      } catch (e) {
-        return new Response("ERR: " + String(e));
-      }
-    }
-    if (url.pathname === "/setup") {
-      const r = await fetch(api + "setWebhook?url=" + encodeURIComponent(url.origin + "/webhook"));
-      return new Response(await r.text());
-    }
+    if (url.pathname === "/cron-test") return new Response(JSON.stringify(await sendBroadcast(env), null, 2));
     if (request.method !== "POST") return new Response("Duty Bot 1-PO-2 Active");
+
     const u = await request.json();
     const { eff } = getEffective();
 
+    if (u.my_chat_member) {
+      const cid = u.my_chat_member.chat.id;
+      const st = u.my_chat_member.new_chat_member.status;
+      if (st === "member" || st === "administrator") await rememberChat(env, cid);
+    }
     if (u.callback_query) {
       const cb = u.callback_query, data = cb.data || "";
       if (data.startsWith("day_")) {
@@ -193,7 +163,8 @@ export default {
       }
       await fetch(api + "answerCallbackQuery", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ callback_query_id: cb.id }) });
     } else if (u.message && u.message.text) {
-      const chatId = u.message.chat.id; try { await rememberChat(env, chatId); } catch {}, raw = u.message.text.trim();
+      const chatId = u.message.chat.id, raw = u.message.text.trim();
+      await rememberChat(env, chatId);
       const cmd = raw.split(" ")[0].split("@")[0].toLowerCase();
       const arg = raw.includes(" ") ? raw.slice(raw.indexOf(" ") + 1) : "";
       let text = null, markup = null;
@@ -201,7 +172,7 @@ export default {
       else if (cmd === "/schedule") { text = renderWeek(); markup = buildKeyboard(eff); }
       else if (cmd === "/list") { text = renderList(arg); }
       else if (cmd === "/app") {
-        text = "📲 <b>Приложение «Дежурства 1-ПО-2»</b>\n\n• <b>Открыть в Telegram</b> — работает сразу на Android и iPhone.\n";
+        text = "📲 <b>Приложение «Дежурства 1-ПО-2»</b>\n\nРаботает сразу на Android и iPhone прямо в Telegram.";
         markup = { inline_keyboard: [[{ text: "📱 Открыть приложение", url: WEB_URL }]] };
       }
       if (text) {
@@ -209,5 +180,8 @@ export default {
       }
     }
     return new Response("OK");
+  },
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(sendBroadcast(env));
   }
 };
