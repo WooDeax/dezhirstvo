@@ -144,7 +144,6 @@ export default {
   async fetch(request, env) {
     const api = ["https", "://", "api", ".telegram.org/bot", env.TG_BOT_TOKEN, "/"].join("");
     const url = new URL(request.url);
-    if (url.pathname === "/cron-test") return new Response(JSON.stringify(await sendBroadcast(env), null, 2));
     if (request.method !== "POST") return new Response("Duty Bot 1-PO-2 Active");
 
     const u = await request.json();
@@ -170,11 +169,6 @@ export default {
       let text = null, markup = null;
       if (cmd === "/start" || cmd === "/duty") { text = renderToday(); markup = buildKeyboard(eff); }
       else if (cmd === "/schedule") { text = renderWeek(); markup = buildKeyboard(eff); }
-      else if (cmd === "/list") { text = renderList(arg); }
-      else if (cmd === "/app") {
-        text = "📲 <b>Приложение «Дежурства 1-ПО-2»</b>\n\nРаботает сразу на Android и iPhone прямо в Telegram.";
-        markup = { inline_keyboard: [[{ text: "📱 Открыть приложение", url: WEB_URL }]] };
-      }
       if (text) {
         await fetch(api + "sendMessage", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML", reply_markup: markup }) });
       }
