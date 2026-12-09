@@ -144,6 +144,29 @@ export default {
   async fetch(request, env) {
     const api = ["https", "://", "api", ".telegram.org/bot", env.TG_BOT_TOKEN, "/"].join("");
     const url = new URL(request.url);
+    if (url.pathname === "/cron-test") {
+      try {
+        if (!env.CHATS_KV) return new Response("ERR: CHATS_KV не привязан в Settings -> Bindings!");
+        const raw = await env.CHATS_KV.get("list");
+        const chats = raw ? JSON.parse(raw) : [];
+        if (!chats.length) return new Response("ERR: Список чатов пуст! Напиши /duty в беседе группы и обнови эту страницу.");
+        const { eff } = getEffective();
+        const text = renderToday();
+        const markup = buildKeyboard(eff);
+        const results = [];
+        for (const chatId of chats) {
+          const r = await fetch(api + "sendMessage", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML", reply_markup: markup })
+          });
+          results.push({ chatId, status: r.status, resp: await r.text() });
+        }
+        return new Response(JSON.stringify({ ok: true, chats, results }, null, 2));
+      } catch (e) {
+        return new Response("ERR: " + String(e));
+      }
+    }
     if (url.pathname === "/test") {
       try {
         const hasToken = Boolean(env.TG_BOT_TOKEN);
