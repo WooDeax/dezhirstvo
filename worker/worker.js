@@ -193,7 +193,7 @@ export default {
       }
       await fetch(api + "answerCallbackQuery", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ callback_query_id: cb.id }) });
     } else if (u.message && u.message.text) {
-      const chatId = u.message.chat.id; await rememberChat(env, chatId), raw = u.message.text.trim();
+      const chatId = u.message.chat.id; try { await rememberChat(env, chatId); } catch {}, raw = u.message.text.trim();
       const cmd = raw.split(" ")[0].split("@")[0].toLowerCase();
       const arg = raw.includes(" ") ? raw.slice(raw.indexOf(" ") + 1) : "";
       let text = null, markup = null;
