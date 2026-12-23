@@ -18,8 +18,14 @@ const ORIGINAL = RAW.map((full, i) => {
   const p = full.split(" ");
   return { id: i + 1, num: `№${String(i + 1).padStart(2, "0")}`, full, main: p.slice(0, 2).join(" "), pat: p.slice(2).join(" ") };
 });
-// Keep original numbers for historical assignments and number searches.
-const PEOPLE = ORIGINAL.filter(p => p.id !== 6);
+// Keep IDs stable for scheduling. Only the displayed roster numbers change.
+const PEOPLE = ORIGINAL.filter(p => p.id !== 6).map((p, i) => ({
+  ...p, num: "№" + String(i + 1).padStart(2, "0")
+}));
+const activeById = new Map(PEOPLE.map(p => [p.id, p]));
+function matchesNumber(p, query) {
+  return /^№?[0-9]{1,2}$/.test(query) && Number(query.replace("№", "")) === Number(p.num.slice(1));
+}
 const WEB_URL = ["https", "://", "woodeax.github", ".io/dezhirstvo/"].join("");
 
 function nowMsk() {
@@ -57,7 +63,7 @@ function getCyclePairs(cycle) {
   const resting = cycle === 3 ? ORIGINAL.find(p => p.id === 14) : shuffleSeed(ORIGINAL, (epoch + 1) * 99991)[pos];
   const shuffled24 = shuffleSeed(ORIGINAL.filter(p => p.id !== resting.id), seed);
   // Preserve 21 Dec – 2 Jan, filling the vacated 31 Dec slot with the reserve.
-  if (cycle === 4) return { shuffled24: shuffled24.map(p => p.id === 6 ? resting : p), resting: null };
+  if (cycle === 4) return { shuffled24: shuffled24.map(p => activeById.get(p.id === 6 ? resting.id : p.id)), resting: null };
   return { shuffled24, resting };
 }
 function getDuty(iso) {
@@ -111,7 +117,7 @@ function renderList(query = "") {
   const mon = mondayOf(eff), map = new Map();
   for (let i = 0; i < 6; i++) { const d = getDuty(addDays(mon, i)); map.set(d.p1.id, d); map.set(d.p2.id, d); }
   const q = query.trim().toLowerCase().replace(/ё/g, "е");
-  const list = q ? PEOPLE.filter(p => p.full.toLowerCase().replace(/ё/g, "е").includes(q) || String(p.id) === q) : PEOPLE;
+  const list = q ? PEOPLE.filter(p => p.full.toLowerCase().replace(/ё/g, "е").includes(q) || matchesNumber(p, q)) : PEOPLE;
   if (!list.length) return `🔍 <b>Ничего не найдено</b>\nПо запросу «${query}» никого нет.`;
   const head = q ? `🔍 <b>Поиск: «${query}»</b>\n` : `👥 <b>Участники группы ${GROUP} (${list.length})</b>\n`;
   return [head, ...list.map(p => {
