@@ -14,10 +14,12 @@ const RAW = [
   "Славенская Софья Сергеевна","Сотников Матвей Денисович","Шапкова Дарья Витальевна",
   "Шарафутдинов Тимур"
 ];
-const PEOPLE = RAW.map((full, i) => {
+const ORIGINAL = RAW.map((full, i) => {
   const p = full.split(" ");
   return { id: i + 1, num: `№${String(i + 1).padStart(2, "0")}`, full, main: p.slice(0, 2).join(" "), pat: p.slice(2).join(" ") };
 });
+// Keep original numbers for historical assignments and number searches.
+const PEOPLE = ORIGINAL.filter(p => p.id !== 6);
 const WEB_URL = ["https", "://", "woodeax.github", ".io/dezhirstvo/"].join("");
 
 function nowMsk() {
@@ -47,10 +49,16 @@ function shuffleSeed(arr, seedVal) {
   return res;
 }
 function getCyclePairs(cycle) {
-  const n = PEOPLE.length, epoch = Math.floor(cycle / n), pos = ((cycle % n) + n) % n;
-  const resting = cycle === 3 ? PEOPLE.find(p => p.id === 14) : shuffleSeed(PEOPLE, (epoch + 1) * 99991)[pos];
-  const active24 = PEOPLE.filter(p => p.id !== resting.id);
-  return { shuffled24: shuffleSeed(active24, (cycle + 1) * 2654435761), resting };
+  const seed = (cycle + 1) * 2654435761;
+  // From 4 January 2027 every participant serves once per 12 study days.
+  if (cycle >= 5) return { shuffled24: shuffleSeed(PEOPLE, seed), resting: null };
+
+  const n = ORIGINAL.length, epoch = Math.floor(cycle / n), pos = ((cycle % n) + n) % n;
+  const resting = cycle === 3 ? ORIGINAL.find(p => p.id === 14) : shuffleSeed(ORIGINAL, (epoch + 1) * 99991)[pos];
+  const shuffled24 = shuffleSeed(ORIGINAL.filter(p => p.id !== resting.id), seed);
+  // Preserve 21 Dec – 2 Jan, filling the vacated 31 Dec slot with the reserve.
+  if (cycle === 4) return { shuffled24: shuffled24.map(p => p.id === 6 ? resting : p), resting: null };
+  return { shuffled24, resting };
 }
 function getDuty(iso) {
   if (!isStudy(iso)) return null;
