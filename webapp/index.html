@@ -63,7 +63,9 @@ nav button.act{color:var(--txt);font-weight:700}
 <script>
 const START="2026-10-26",MONTHS=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"],DAYS_F=["Воскресенье","Понедельник","Вторник","Среда","Четверг","Пятница","Суббота"],DAYS_S=["Вс","Пн","Вт","Ср","Чт","Пт","Сб"];
 const RAW=["Аврашко Матвей Анатольевич","Бутырева Милана Романовна","Вавилов Данил Сергеевич","Верещагина Кристина Дмитриевна","Гаврюшенко Иван Александрович","Гиевская Вера Сергеевна","Горяев Михаил Андреевич","Григориади Полина Алексеевна","Евсеев Дмитрий Валентинович","Каликаки Илья Александрович","Коцюруба Ярослав Русланович","Мавропуло Мария Михайловна","Мартиросян Артур Русланович","Медведев Денис Сергеевич","Мещерякова Екатерина Андреевна","Панкратов Кирилл Алексеевич","Павлов Михаил Иванович","Пичугин Артём Сергеевич","Прудник Яков Евгеньевич","Романова Юлия Артёмовна","Рыжак Артём Русланович","Славенская Софья Сергеевна","Сотников Матвей Денисович","Шапкова Дарья Витальевна","Шарафутдинов Тимур"];
-const PEOPLE=RAW.map((full,i)=>{const p=full.split(" ");return{id:i+1,num:`№${String(i+1).padStart(2,"0")}`,full,main:p.slice(0,2).join(" "),pat:p.slice(2).join(" ")};});
+const ORIGINAL = RAW.map((full,i)=>{const p=full.split(" ");return{id:i+1,num:`№${String(i+1).padStart(2,"0")}`,full,main:p.slice(0,2).join(" "),pat:p.slice(2).join(" ")};});
+// Keep original numbers for historical assignments and number searches.
+const PEOPLE = ORIGINAL.filter(p => p.id !== 6);
 let themeMode=localStorage.getItem("duty_theme")||"system";
 function applyTheme(m){themeMode=m;localStorage.setItem("duty_theme",m);const dark=m==="dark"||(m==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",dark);["light","dark","system"].forEach(k=>document.getElementById("t-"+k).classList.toggle("act",k===m));}
 function setTheme(m){applyTheme(m);}
@@ -81,8 +83,19 @@ function fmtLong(iso){const[y,m,d]=iso.split("-").map(Number);return`${d} ${MONT
 function fmtShort(iso){const[y,m,d]=iso.split("-");return`${d}.${m}.${y}`;}
 function studyIndex(t,s){const sm=parseIso(mondayOf(s)),tm=parseIso(mondayOf(t)),sd=parseIso(s).getUTCDay()||0,td=parseIso(t).getUTCDay()||0;return Math.round((tm-sm)/604800000)*6+((td===0?0:td-1)-(sd===0?0:sd-1));}
 function shuffleSeed(a,s){const r=[...a];let x=s>>>0;for(let i=r.length-1;i>0;i--){x=(Math.imul(x,1664525)+1013904223)>>>0;const j=x%(i+1);[r[i],r[j]]=[r[j],r[i]];}return r;}
-function getCycle24(c){const n=PEOPLE.length,ep=Math.floor(c/n),pos=((c%n)+n)%n,rest=c===3?PEOPLE.find(p=>p.id===14):shuffleSeed(PEOPLE,(ep+1)*99991)[pos],act=PEOPLE.filter(p=>p.id!==rest.id);return shuffleSeed(act,(c+1)*2654435761);}
-function getDuty(iso){if(!isStudy(iso))return null;const idx=studyIndex(iso,START),c=Math.floor(idx/12),d=((idx%12)+12)%12,arr=getCycle24(c),dow=parseIso(iso).getUTCDay();return{iso,dow,dayF:DAYS_F[dow],dayS:DAYS_S[dow],longD:fmtLong(iso),shortD:fmtShort(iso),p1:arr[d*2],p2:arr[d*2+1]};}
+function getCyclePairs(cycle) {
+  const seed = (cycle + 1) * 2654435761;
+  // From 4 January 2027 every participant serves once per 12 study days.
+  if (cycle >= 5) return { shuffled24: shuffleSeed(PEOPLE, seed), resting: null };
+
+  const n = ORIGINAL.length, epoch = Math.floor(cycle / n), pos = ((cycle % n) + n) % n;
+  const resting = cycle === 3 ? ORIGINAL.find(p => p.id === 14) : shuffleSeed(ORIGINAL, (epoch + 1) * 99991)[pos];
+  const shuffled24 = shuffleSeed(ORIGINAL.filter(p => p.id !== resting.id), seed);
+  // Preserve 21 Dec – 2 Jan, filling the vacated 31 Dec slot with the reserve.
+  if (cycle === 4) return { shuffled24: shuffled24.map(p => p.id === 6 ? resting : p), resting: null };
+  return { shuffled24, resting };
+}
+function getDuty(iso){if(!isStudy(iso))return null;const idx=studyIndex(iso,START),c=Math.floor(idx/12),d=((idx%12)+12)%12,arr=getCyclePairs(c).shuffled24,dow=parseIso(iso).getUTCDay();return{iso,dow,dayF:DAYS_F[dow],dayS:DAYS_S[dow],longD:fmtLong(iso),shortD:fmtShort(iso),p1:arr[d*2],p2:arr[d*2+1]};}
 function getEff(){const now=nowMsk(),eff=now.dow===0?addDays(now.iso,1):(now.h>=14?nextStudy(now.iso):now.iso);return{now,eff,switched:eff!==now.iso,tomorrow:addDays(now.iso,1)};}
 let curTab="today",selDow=null,q="";
 function tab(t){curTab=t;document.querySelectorAll("nav button").forEach(b=>b.classList.remove("act"));document.getElementById("n-"+t).classList.add("act");render();}
